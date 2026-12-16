@@ -1,8 +1,11 @@
 import { useState } from "react";
+import { BASEURL } from "../config";
+import { Navigate, useNavigate } from "react-router-dom"
 import  axios  from "axios";
 
 function Register()
 {
+    const navigate=useNavigate()
     let [user,setUser] = useState(
         {
             "userName":"",
@@ -20,8 +23,12 @@ function Register()
         {
             e.preventDefault()
             try{
-            const res=await axios.post("http://localhost:5000/api/userRoutes/register",user)
-            
+            const res=await axios.post(`${BASEURL}/api/userRoutes/register`,user,
+                {withCredentials: true}
+            )
+            localStorage.setItem("accessToken",res.data.accessToken)
+            navigate('/login')
+            console.log(res.data)
 
             }
             catch(error)
@@ -33,10 +40,10 @@ function Register()
         return(
             <>
             <form>
-            <p>Registration Form</p>
-            <input type="text" name="userName" onChange={(changed)}></input>
-            <input type="email" name="email" onChange={(changed)}></input>
-            <input type="password" name="password" onChange={(changed)}></input>
+            <h1>Registration Form</h1>
+            <label>Username:</label><input type="text" name="userName" onChange={(changed)}></input><br></br>
+            <label>Email:</label><input type="email" name="email" onChange={(changed)}></input><br></br>
+            <label>Password:</label><input type="password" name="password" onChange={(changed)}></input><br></br>
             <button onClick={sendData}>submit</button>
             </form>
             </>
