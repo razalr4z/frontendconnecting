@@ -1,52 +1,82 @@
+
 import { useState } from "react";
 import { BASEURL } from "../config";
-import { Navigate, useNavigate } from "react-router-dom"
-import  axios  from "axios";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
-function Register()
-{
-    const navigate=useNavigate()
-    let [user,setUser] = useState(
-        {
-            
-            "email":"",
-            "passord":""
-        })
-        const changed=(e)=>
-        {
-            let name=e.target.name
-            let value=e.target.value
-            setUser({...user,[name]:value})
-            
-        }
-        const sendData=async(e)=>
-        {
-            e.preventDefault()
-            try{
-            const res=await axios.post(`${BASEURL}/api/userRoutes/login`,user,
-                {withCredentials: true}
-            )
-            localStorage.setItem("accessToken",res.data.accessToken)
-            navigate('/home')
-            console.log(res.data)
+function Login() {
 
-            }
-            catch(error)
-            {
-                console.log(error.message)
-            }
+    const navigate = useNavigate();
+
+    const [user, setUser] = useState({
+        email: "",
+        password: ""
+    });
+
+    const changed = (e) => {
+        let name = e.target.name;
+        let value = e.target.value;
+
+        setUser({ ...user, [name]: value });
+    };
+
+    const sendData = async (e) => {
+        e.preventDefault();
+
+        try {
+
+            const res = await axios.post(
+                `${BASEURL}/api/userRoutes/login`,
+                user,
+                { withCredentials: true }
+            );
+
+            localStorage.setItem(
+                "accessToken",
+                res.data.accessToken
+            );
+
+            console.log(res.data);
+
+            alert("Login successful");
+
+            navigate("/home");
+
         }
-        
-        return(
-            <>
-            <form>
-            <p>Login Form</p>
-            <label>Email:</label><input type="email" name="email" onChange={(changed)}></input><br></br>
-            <label>Password:</label><input type="password" name="password" onChange={(changed)}></input><br></br>
-            <button onClick={sendData}>submit</button>
+        catch (error) {
+            console.log(error.response?.data || error.message);
+        }
+    };
+
+    return (
+        <>
+            <form onSubmit={sendData}>
+
+                <h1>Login Form</h1>
+
+                <label>Email:</label>
+                <input
+                    type="email"
+                    name="email"
+                    value={user.email}
+                    onChange={changed}
+                />
+                <br />
+
+                <label>Password:</label>
+                <input
+                    type="password"
+                    name="password"
+                    value={user.password}
+                    onChange={changed}
+                />
+                <br />
+
+                <button type="submit">Login</button>
+
             </form>
-            </>
-        )
-    
+        </>
+    );
 }
-export default Register
+
+export default Login;
